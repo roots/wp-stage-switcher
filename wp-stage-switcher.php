@@ -121,7 +121,6 @@ class StageSwitcher
         background-color: <?= esc_attr($color); ?>;
       }
       <?php
-        // Without a background color, the admin color scheme's own hover styles are readable
         if ($color === 'transparent') {
             return;
         } ?>
