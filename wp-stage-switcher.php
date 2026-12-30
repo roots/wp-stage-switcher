@@ -3,7 +3,7 @@
 Plugin Name:  Stage Switcher
 Plugin URI:   https://roots.io/plugins/stage-switcher/
 Description:  A WordPress plugin that allows you to switch between different environments from the admin bar.
-Version:      2.4.0
+Version:      2.5.0
 Author:       Roots
 Author URI:   https://roots.io/
 License:      MIT License
@@ -57,6 +57,7 @@ class StageSwitcher
             'id' => 'environment',
             'parent' => 'top-secondary',
             'title' => ucwords(WP_ENV),
+            'icon' => 'core-admin/shuffle',
             'href' => '#',
             'meta' => [
                 'class' => 'environment-'.sanitize_html_class(strtolower(WP_ENV)),
@@ -98,25 +99,42 @@ class StageSwitcher
         $environment_colors = apply_filters('bedrock/stage_switcher_colors', self::default_environment_colors());
         if (! empty($environment_colors) && ! empty($this->stages)) {
             // Style the current environment (parent menu item)
-            if (defined('WP_ENV') && ! empty($environment_colors[WP_ENV])) { ?>
-          #wpadminbar #wp-admin-bar-environment {
-            background-color: <?= esc_attr($environment_colors[WP_ENV]); ?>;
-          }
-      <?php
+            if (defined('WP_ENV') && ! empty($environment_colors[WP_ENV])) {
+                $this->environment_css('environment', $environment_colors[WP_ENV]);
             }
 
             // Style other environments (child menu items)
             foreach ($this->stages as $stage => $url) {
-                if (empty($environment_colors[$stage])) {
-                    continue;
-                } ?>
-          #wpadminbar #wp-admin-bar-stage_<?= sanitize_html_class(strtolower($stage)); ?> {
-            background-color: <?= esc_attr($environment_colors[$stage]); ?>;
-          }
-      <?php
+                if (! empty($environment_colors[$stage])) {
+                    $this->environment_css('stage_'.sanitize_html_class(strtolower($stage)), $environment_colors[$stage]);
+                }
             }
         } ?>
     </style>
+    <?php
+    }
+
+    private function environment_css(string $node_id, string $color): void
+    {
+        $selector = "#wpadminbar #wp-admin-bar-{$node_id}"; ?>
+      <?= $selector; ?> {
+        background-color: <?= esc_attr($color); ?>;
+      }
+      <?php
+        if ($color === 'transparent') {
+            return;
+        } ?>
+      <?= $selector; ?> > .ab-item,
+      <?= $selector; ?> > .ab-item .ab-icon,
+      <?= $selector; ?> > .ab-item::before {
+        color: #fff;
+      }
+      <?= $selector; ?>:hover > .ab-item,
+      <?= $selector; ?>.hover > .ab-item,
+      <?= $selector; ?> > .ab-item:focus {
+        background-color: rgba(0, 0, 0, 0.2);
+        border-radius: 0;
+      }
     <?php
     }
 
